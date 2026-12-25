@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const C=require('./core.js');
+test('whole and fractional quantities',()=>{assert.equal(C.rowAmount({qty:'3',rate:'120'}),36000);assert.equal(C.rowAmount({qty:'1.125',rate:'10.10'}),1136)});
+test('half-up rounding',()=>assert.equal(C.rowAmount({qty:'0.005',rate:'1.00'}),1));
+test('reject invalid, negative, excess decimals and huge entries',()=>{for(const r of [{qty:'0',rate:'3'},{qty:'1.0001',rate:'3'},{qty:'1',rate:'-3'},{qty:'1',rate:'3.123'},{qty:'1',rate:'1e4'},{qty:'100001',rate:'1'}])assert.equal(C.rowAmount(r),null)});
+test('zero rate allowed',()=>assert.equal(C.rowAmount({qty:'1',rate:'0'}),0));
+test('tax and total',()=>{const t=C.totals([{qty:'3',rate:'120'},{qty:'2',rate:'350'},{qty:'1',rate:'450'}],'18');assert.deepEqual([t.subtotal,t.tax,t.total],[151000,27180,178180])});
+test('empty or invalid tax',()=>{assert.equal(C.totals([{qty:'1',rate:'4'}],'').total,400);assert.equal(C.totals([{qty:'1',rate:'4'}],'101').valid,false)});
+test('100 rows and exact totals',()=>assert.equal(C.totals(Array.from({length:100},()=>({qty:'0.5',rate:'2.00'})),'5').total,10500));
